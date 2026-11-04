@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 6 - Cat Facts</title>
+
+    <style>
+        table {
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Cat Facts</h1>
+
+    <!-- Requirement 4: Add an image before the API call -->
+    <img id="catPicture" src="cat.jpg" alt="A cat" width="300">
+
+    <p>
+        <!-- Requirement 1: Create a button that triggers the REST API call -->
+        <button onclick="loadCats()">Load Cat Facts</button>
+    </p>
+
+    <p id="message"></p>
+
+    <!-- Display the sorted facts in a table with factId first -->
+    <table>
+        <thead>
+            <tr>
+                <th>factId</th>
+                <th>fact</th>
+            </tr>
+        </thead>
+        <tbody id="factsTable"></tbody>
+    </table>
+
+    <!-- Requirement 2: Consume the REST API using a GET request -->
+    <script>
+        async function getCatData() {
+            let response = await fetch(
+                "https://brianobruno.github.io/cats.json",
+                { method: "GET" }
+            );
+
+            if (!response.ok) {
+                throw new Error("The request failed.");
+            }
+
+            let data = await response.json();
+            return data;
+        }
+    </script>
+
+    <!-- Requirement 3: Sort the facts array by factId from lowest to highest -->
+    <script>
+        function sortFacts(facts) {
+            facts.sort(function(a, b) {
+                return a.factId - b.factId;
+            });
+        }
+    </script>
+
+    <!-- Display each fact in a table row with its ID and text -->
+    <script>
+        function showFacts(facts) {
+            let table = document.getElementById("factsTable");
+            table.textContent = "";
+
+            for (let i = 0; i < facts.length; i++) {
+                let row = table.insertRow();
+
+                let idCell = row.insertCell();
+                let factCell = row.insertCell();
+
+                idCell.textContent = facts[i].factId;
+                factCell.textContent = facts[i].text;
+            }
+        }
+    </script>
+
+    <!-- Requirement 4: Replace the existing image with the URL returned by the API -->
+    <script>
+        function updatePicture(data) {
+            document.getElementById("catPicture").src = data.catPhoto;
+        }
+    </script>
+
+    <!-- Connect the button to the API request, sorting, table, and image update -->
+    <script>
+        async function loadCats() {
+            try {
+                document.getElementById("message").textContent =
+                    "Loading...";
+
+                let data = await getCatData();
+
+                sortFacts(data.facts);
+                showFacts(data.facts);
+                updatePicture(data);
+
+                document.getElementById("message").textContent =
+                    "Cat facts loaded!";
+            } catch (error) {
+                document.getElementById("message").textContent =
+                    "Could not load the data. Please try again.";
+            }
+        }
+    </script>
+</body>
+</html>
