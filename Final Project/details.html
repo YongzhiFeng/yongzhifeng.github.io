@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drink Details</title>
+
+  <!-- Load Bootstrap. -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+
+<body>
+  <main class="container py-4">
+    <h1 id="drink-name">Drink Details</h1>
+    <p id="drink-number"></p>
+    <img id="drink-photo"
+     class="img-fluid rounded mb-3"
+     width="300"
+     alt=""
+     hidden>
+<!-- Show the ingredients after the drink loads. -->
+   <section id="ingredients-section" hidden>
+    <h2>Ingredients</h2>
+    <ul id="ingredients-list"></ul>
+    <h2>Instructions</h2>
+   </section>
+
+    <p id="instructions" role="status"></p>
+    <a href="index.html">Back to Search</a>
+  </main>
+
+   <script>
+    async function loadDrink() {
+      // Find the places where the drink information will appear.
+      const nameHeading = document.getElementById("drink-name");
+      const numberParagraph = document.getElementById("drink-number");
+      const instructionsParagraph = document.getElementById("instructions");
+
+      // Read the drink ID from the page address.
+      const queryString = window.location.search;
+      const params = new URLSearchParams(queryString);
+      const drinkId = params.get("id");
+
+      if (!drinkId) {
+        instructionsParagraph.textContent = "Please choose a drink from the search page.";
+        return;
+      }
+
+      // Show the ID while the recipe is loading.
+      const idText = "Drink ID: " + drinkId;
+      numberParagraph.textContent = idText;
+      instructionsParagraph.textContent = "Loading recipe...";
+
+      // Build the API address using the selected drink ID.
+      const baseUrl = "https://www.thecocktaildb.com/api/json/v1/1/lookup.php?i=";
+      const encodedId = encodeURIComponent(drinkId);
+      const url = baseUrl + encodedId;
+
+      try {
+        // Request the drink information.
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error("Request failed");
+        }
+
+        // Read the response and get the list of drinks.
+        const data = await response.json();
+        const drinks = data.drinks;
+
+        if (!drinks || drinks.length === 0) {
+          instructionsParagraph.textContent = "Drink not found.";
+          return;
+        }
+
+        // Read the name and instructions from the first drink.
+        const drink = drinks[0];
+        const drinkName = drink.strDrink;
+        const drinkInstructions = drink.strInstructions;
+        const drinkPhoto = document.getElementById("drink-photo");
+        const photoUrl = drink.strDrinkThumb;
+
+      if (photoUrl) {
+        drinkPhoto.alt = drinkName;
+
+        drinkPhoto.onload = function () {
+        drinkPhoto.hidden = false;
+      };
+
+        drinkPhoto.src = photoUrl;
+      }
+       // Find the ingredient list on the page.
+        const ingredientsList = document.getElementById("ingredients-list");
+
+       // Check each ingredient and its matching measure.
+       for (let number = 1; number <= 15; number++) {
+        const ingredientKey = "strIngredient" + number;
+        const measureKey = "strMeasure" + number;
+
+        const ingredient = drink[ingredientKey];
+        const measure = drink[measureKey];
+
+    if (ingredient && ingredient.trim() !== "") {
+        let itemText = ingredient.trim();
+
+    if (measure && measure.trim() !== "") {
+      itemText = measure.trim() + " " + itemText;
+    }
+
+    const item = document.createElement("li");
+    item.textContent = itemText;
+    ingredientsList.appendChild(item);
+  }
+}
+
+// Show the section after the ingredients are ready.
+const ingredientsSection = document.getElementById("ingredients-section");
+ingredientsSection.hidden = false;    
+
+        // Display the name and instructions on the page.
+        nameHeading.textContent = drinkName;
+        instructionsParagraph.textContent = drinkInstructions;
+      } catch (error) {
+        instructionsParagraph.textContent = "Could not load the recipe. Please try again.";
+      }
+    }
+
+    loadDrink();
+  </script>
+</body>
+</html>
